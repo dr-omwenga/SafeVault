@@ -6,11 +6,24 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("SafeVaultDb")
     ?? throw new InvalidOperationException("Missing connection string: ConnectionStrings:SafeVaultDb");
 
+var configuredOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?.Where(origin => !string.IsNullOrWhiteSpace(origin))
+    .Select(origin => origin.Trim())
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray()
+    ?? [];
+
+var allowedOrigins = configuredOrigins.Length > 0
+    ? configuredOrigins
+    : ["http://127.0.0.1:5500", "http://localhost:5500"];
+
 builder.Services.AddSingleton<ISafeVaultRepository>(_ => new SafeVaultRepository(connectionString));
 builder.Services.AddCors(options => {
     options.AddPolicy("Frontend", policy => {
         policy
-            .AllowAnyOrigin()
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

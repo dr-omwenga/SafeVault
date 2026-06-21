@@ -102,6 +102,12 @@ Choose one API base URL (depending on how you run the app):
   - GET /api/users/search
   - PUT /api/users/{username}/role
 
+Registration security behavior:
+
+- A user can register with role user.
+- Role admin can only be self-registered when there are currently zero admin accounts in the system (bootstrap only).
+- After bootstrap, admin role changes must use PUT /api/users/{username}/role with admin Basic auth.
+
 #### Recommended test order
 
 1. Register an admin user.
@@ -128,6 +134,8 @@ Expected responses:
 #### Request examples
 
 - Register admin
+
+Note: the admin registration example is intended for initial bootstrap only.
 
 ```http
 POST http://127.0.0.1:5001/api/auth/register

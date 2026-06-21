@@ -56,11 +56,31 @@ public static class AuthEndpoints {
 
                 if (!InputValidator.TryNormalizeRole(
                         body.Role,
-                        out var role,
+                        out var requestedRole,
                         out var roleError)) {
                     return Results.BadRequest(new {
                         Message = roleError
                     });
+                }
+
+                var identityInUse = await repository.IsUsernameOrEmailInUseAsync(
+                    username,
+                    email);
+                if (identityInUse) {
+                    return Results.Conflict(new {
+                        Message = "Username or email is already in use."
+                    });
+                }
+
+                var role = "user";
+                if (requestedRole == "admin") {
+                    // Allow a single bootstrap path for the first admin only.
+                    var adminExists = await repository.HasAnyAdminAsync();
+                    if (adminExists) {
+                        return Results.StatusCode(StatusCodes.Status403Forbidden);
+                    }
+
+                    role = "admin";
                 }
 
                 var passwordHash = PasswordHasher.HashPassword(body.Password);

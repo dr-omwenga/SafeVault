@@ -116,6 +116,38 @@ public sealed class SafeVaultRepository(string connectionString) : ISafeVaultRep
         return new UserRecord(id, username, trimmedEmail, role);
     }
 
+    public async Task<bool> IsUsernameOrEmailInUseAsync(string username, string email) {
+        const string sql = """
+            SELECT COUNT(*)
+            FROM Users
+            WHERE Username = @username OR Email = @email;
+            """;
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(sql, connection);
+        command.Parameters.Add("@username", MySqlDbType.VarChar, 100).Value = username;
+        command.Parameters.Add("@email", MySqlDbType.VarChar, 100).Value = email;
+
+        var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+        return count > 0;
+    }
+
+    public async Task<bool> HasAnyAdminAsync() {
+        const string sql = """
+            SELECT COUNT(*)
+            FROM Users
+            WHERE Role = 'admin';
+            """;
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand(sql, connection);
+
+        var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+        return count > 0;
+    }
+
     public async Task<(bool Success, UserRecord? User)> VerifyLoginAsync(string username, string password) {
         const string sql = """
             SELECT UserID, Username, Email, PasswordHash, Role
