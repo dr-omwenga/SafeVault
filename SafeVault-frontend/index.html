@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SafeVault Frontend</title>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260621">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hero">
+      <h1>SafeVault Registration Portal</h1>
+      <p>Use this form to register users via the backend API endpoint.</p>
+    </header>
+
+    <form id="registerForm" class="form" novalidate>
+      <div class="field" style="animation-delay:.03s">
+        <label for="apiBase">API Base URL</label>
+        <input id="apiBase" value="http://127.0.0.1:5139/api" required>
+      </div>
+
+      <div class="field-grid">
+        <div class="field" style="animation-delay:.08s">
+          <label for="username">Username</label>
+          <input type="text" id="username" required minlength="3" autocomplete="username">
+        </div>
+        <div class="field" style="animation-delay:.12s">
+          <label for="email">Email</label>
+          <input type="email" id="email" required autocomplete="email">
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field" style="animation-delay:.16s">
+          <label for="password">Password</label>
+          <input type="password" id="password" required minlength="8" autocomplete="new-password">
+        </div>
+        <div class="field" style="animation-delay:.2s">
+          <label for="role">Role</label>
+          <select id="role">
+            <option value="user" selected>user</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" class="submit-btn" type="submit">Register User</button>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+  </main>
+
+  <script src="assets/js/app.js?v=20260621" defer></script>
+</body>
+</html>
